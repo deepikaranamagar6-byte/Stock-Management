@@ -9,6 +9,7 @@
 #define TEXT_SIZE 50
 #define LOW_STOCK_THRESHOLD 5
 
+/* Parallel arrays store one complete stock item at the same array index. */
 char productNames[MAX_PRODUCTS][TEXT_SIZE];
 char productCategories[MAX_PRODUCTS][TEXT_SIZE];
 int productQuantities[MAX_PRODUCTS];
@@ -30,6 +31,7 @@ int readQuantity(int *value);
 int readPrice(double *value);
 void discardExtraInput(void);
 void toLowerText(char *text);
+int isEmptyText(const char *text);
 
 int main(void) {
     int choice = 0;
@@ -100,19 +102,42 @@ void displayMenu(void) {
 }
 
 int readLine(char *text, int size) {
+    int character;
+
     if (fgets(text, size, stdin) == NULL) {
         inputEnded = 1;
         text[0] = '\0';
         return 0;
     }
 
-    if (strchr(text, '\n') == NULL && strlen(text) == (size_t)(size - 1)) {
-        discardExtraInput();
-        printf("Input is too long.\n");
-        text[0] = '\0';
-        return 0;
+    if (strchr(text, '\n') == NULL) {
+        character = getchar();
+        if (character != '\n' && character != EOF) {
+            while (character != '\n' && character != EOF) {
+                character = getchar();
+            }
+            if (character == EOF) {
+                inputEnded = 1;
+            }
+            printf("Input is too long.\n");
+            text[0] = '\0';
+            return 0;
+        }
+        if (character == EOF) {
+            inputEnded = 1;
+        }
     }
     text[strcspn(text, "\n")] = '\0';
+    return 1;
+}
+
+int isEmptyText(const char *text) {
+    while (*text != '\0') {
+        if (!isspace((unsigned char)*text)) {
+            return 0;
+        }
+        text++;
+    }
     return 1;
 }
 
@@ -200,7 +225,7 @@ void addStockItem(void) {
         }
         return;
     }
-    if (strlen(name) == 0) {
+    if (isEmptyText(name)) {
         printf("Product name cannot be empty.\n");
         return;
     }
@@ -212,7 +237,7 @@ void addStockItem(void) {
         }
         return;
     }
-    if (strlen(category) == 0) {
+    if (isEmptyText(category)) {
         printf("Category cannot be empty.\n");
         return;
     }
@@ -261,11 +286,12 @@ void viewLowStockItems(void) {
     int lowStockCount = 0;
 
     if (productCount == 0) {
-        printf("\nNo stock items available.\n");
+        printf("\nNo low-stock items found.\n");
         return;
     }
 
     printf("\n================ LOW-STOCK REPORT ================\n");
+    /* The quantity must be strictly less than 5 to be low stock. */
     for (i = 0; i < productCount; i++) {
         if (productQuantities[i] < LOW_STOCK_THRESHOLD) {
             printf("Warning: %s is low in stock.\n", productNames[i]);
@@ -388,8 +414,12 @@ void deleteStockItem(void) {
     if (!readLine(confirmation, sizeof(confirmation))) {
         return;
     }
-    if (confirmation[0] != 'y' && confirmation[0] != 'Y') {
+    if (strcmp(confirmation, "n") == 0 || strcmp(confirmation, "N") == 0) {
         printf("Deletion cancelled.\n");
+        return;
+    }
+    if (strcmp(confirmation, "y") != 0 && strcmp(confirmation, "Y") != 0) {
+        printf("Invalid confirmation.\n");
         return;
     }
 
@@ -438,7 +468,7 @@ void searchStockItem(void) {
         if (!readLine(searchText, sizeof(searchText))) {
             return;
         }
-        if (strlen(searchText) == 0) {
+        if (isEmptyText(searchText)) {
             printf("Item not found\n");
             return;
         }
