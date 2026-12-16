@@ -59,3 +59,15 @@ The application provides menu options for adding, viewing, updating, reporting, 
 - Stock data is stored only while the application is running.
 - Closing or exiting the application removes all stock data.
 - This project does not permanently save stock information to a file or database.
+
+
+
+
+
+
+
+
+copy and past the given code into terminal to run the aplication
+PS C:\Users\VIVOBOOK\OneDrive\Documents\GitHub\Stock-Management> cd "C:\Users\VIVOBOOK\OneDrive\Documents\GitHub\Stock-Management"
+>> gcc -std=c11 -Wall -Wextra -O2 main.c -o crochet.exe
+>> .\crochet.exe
